@@ -1,0 +1,14 @@
+# Line endings: the firmware is built on Linux (WSL + ESP-IDF), so every text
+# file is normalized to LF in the repository and in the working tree. Without
+# this, a Windows checkout (core.autocrlf=true) gives CRLF shell scripts that
+# `bash tools-xiao/host_tests.sh` cannot run.
+* text=auto eol=lf
+
+# Binary / generated artifacts that must never be line-ending converted.
+*.png binary
+*.gif binary
+*.jpg binary
+*.bin binary
+*.raw binary
+*.pem -text
+*.a binary

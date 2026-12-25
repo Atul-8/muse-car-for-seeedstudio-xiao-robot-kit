@@ -35,17 +35,24 @@ check() {
 check 'mgst_* SDK token'            'mgst_[A-Za-z0-9]{10,}'             'mgst_FAKE|mgst_([A-Za-z0-9])\1{9,}'
 # Generic platform credentials; allowlisted: upstream protocol test vectors.
 check 'ghp_/sk-/eyJ/AKIA tokens'    'ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|eyJ[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}' '^\./protocols/test-vectors/'
-# Local hotspot SSID that appeared in field logs.
-check 'test hotspot SSID (JAMTEST)' 'JAMTEST'
+# Lab hotspot SSID that appeared in field logs. Its literal is deliberately NOT
+# stored here (or anywhere else in the repo): pass it in at scan time, e.g.
+#   SCAN_TEST_SSID='<YOUR_TEST_SSID>' tools-xiao/secret_scan.sh
+# Left unset, the check reports itself as skipped and adds no hits.
+if [ -n "${SCAN_TEST_SSID:-}" ]; then
+    check 'lab hotspot SSID (SCAN_TEST_SSID)' "$SCAN_TEST_SSID"
+else
+    printf '%-46s %s\n' 'lab hotspot SSID (SCAN_TEST_SSID)' 'skipped (SCAN_TEST_SSID unset)'
+fi
 # Weak Wi-Fi password literal (word-bounded; "0123456789" alphabets never match).
 check 'password literal 12345678'   '\b12345678\b'                      '^\./(esp32|xplat|protocols)/'
 # Internal gateway IPs from the lab machine.
 check 'lab LLM gateway IP'          '192\.168\.1\.190'
 check 'WSL host IP'                 '172\.30\.32\.1'
-# Machine-specific paths / usernames.
+# Machine-specific paths / usernames (generic patterns only: no literal username).
 check 'Windows user path'           'C:\\\\Users\\\\'
-check '/home/admin path'            '/home/admin'
-check 'internal project refs'       'xiao-embodied-sandbox|_00AE_PROJECR'
+check '/home/<user> path'           '/home/[a-z][a-z0-9_-]*'             '^\./(esp32|xplat|protocols)/'
+check 'internal workspace path'     '_00AE_PROJECR'
 # MAC addresses; allowlisted: sample MACs inside vendored SDK code/tests.
 check 'MAC address'                 '([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}' '^\./(esp32|xplat|protocols)/'
 

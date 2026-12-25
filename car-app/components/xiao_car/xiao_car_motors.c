@@ -1,17 +1,10 @@
 /*
  * Copyright (c) 2026 Seeed Studio and the XIAO Robot Kit contributors.
  *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
+ * Licensed under the MIT License (SPDX: MIT); see LICENSE for the full text.
+ * License split: MIT covers this project's own code (car-app/, tools-xiao/,
+ * docs); the vendored SDK under esp32/, xplat/ and protocols/ stays under the
+ * Apache License, Version 2.0 -- see NOTICE and LICENSES/Apache-2.0.txt.
  */
 
 #include <stdint.h>

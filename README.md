@@ -1,20 +1,20 @@
-# XIAO Muse Car Firmware
+English | [简体中文](README.zh-CN.md)
 
-Open firmware that turns a **Seeed XIAO ESP32-S3 differential-drive car** (two gear
-motors + two servo hands + IMU + wheel encoders) into a
-[Muse Gadgets](https://github.com/meta/muse-gadget-sdk) gadget, so Muse — Meta's
-personal assistant — can drive the car directly through the Muse Gadgets protocol.
-The brain describes *what state* it wants; the body (firmware) solves *how* to hold
-it: Muse issues atomic commands and the firmware enforces timing and safety locally.
+# muse-car-for-seeedstudio-xiao-robot-kit
 
-Built on the official ESP32 Device SDK, vendored under `esp32/`, `xplat/` and
-`protocols/` (Apache-2.0, upstream commit `4337328` — see `NOTICE`).
+**A robot body fully handed over to Muse: Muse programs and controls it itself.**
 
-> 中文摘要：本仓库把 Seeed XIAO ESP32-S3 差速小车做成 Muse Gadget：Muse（个人智能助手）
-> 通过原子命令直接控制两轮与两臂，固件本地强制执行参数钳位、5 秒轮子看门狗与序列停轮
-> 等安全逻辑；基于官方 ESP32 Device SDK（vendored，Apache-2.0）。构建用 ESP-IDF v6.1.1，
-> `tools-xiao/build.sh <firmware-root> <task>`；国区/受限网络配网见
-> `car-app/docs/CN-PROXY-SETUP.md`。
+Built on the Seeed Studio XIAO ESP32-S3 robot kit, this firmware registers the
+wheels, the arms and the sensors as atomic capabilities (`car.manifest`); Muse
+writes its own control logic on top of them through atomic commands, multi-channel
+sequences and sensor readings. The firmware keeps only the physical boundaries and
+a disconnect fail-safe, and does no trajectory solving — the body offers
+capabilities; the brain decides everything else.
+
+The car is a [Muse Gadgets](https://github.com/meta/muse-gadget-sdk) gadget, so
+Muse can drive it directly over the Muse Gadgets protocol. Built on the official
+ESP32 Device SDK, vendored under `esp32/`, `xplat/` and `protocols/` (Apache-2.0,
+upstream commit `4337328` — see `NOTICE`).
 
 ## Hardware
 
@@ -81,6 +81,15 @@ tools-xiao/host_tests.sh                          # host unit tests (safety, man
                                                   # sensor math, sequence executor)
 ```
 
+Both scripts derive every path from their own location inside the repository, so
+the tree builds from any checkout location — nothing outside the repo is required.
+
+Wi-Fi credentials and the HTTP proxy are **not** in the repo. The firmware compiles
+without them: `car-app/components/xiao_car/include/xiao_car_netcfg.example.h` is
+used as a fallback and registers no network at boot. To pre-register a network,
+copy that file to `xiao_car_netcfg.h` next to it (gitignored, never commit it) and
+fill in SSID/password/proxy.
+
 Pairing needs an SDK token kept **out of the repo**: point `MUSE_SDK_TOKEN_FRAGMENT`
 at a one-line sdkconfig fragment, e.g.
 
@@ -90,8 +99,16 @@ CONFIG_GADGET_SDK_TOKEN="mgst_<YOUR_SDK_TOKEN>"
 MUSE_SDK_TOKEN_FRAGMENT=~/muse-secrets/sdkconfig.sdk_token tools-xiao/build.sh .
 ```
 
+Without that fragment the build still succeeds; only pairing fails.
+
+## Flash
+
 Flash offsets (ESP32-S3 default layout): bootloader `0x0`, partition table `0x10000`,
 otadata `0x1d000`, phy_init `0x1f000`, app `0x20000`.
+
+```sh
+idf.py -p <PORT> flash            # from car-app/ after an ESP-IDF export.sh
+```
 
 ## Pair with the Muse App
 
@@ -108,16 +125,28 @@ saved per Wi-Fi network; the full, field-tested procedure is in
 
 ```
 esp32/        vendored Muse Gadgets ESP32 Device SDK (build root, Apache-2.0)
-xplat/        vendored shared C code (audio/codecs/link setup)
-protocols/    vendored protocol docs + consistency test vectors
+xplat/        vendored shared C code (audio/codecs/link setup, Apache-2.0)
+protocols/    vendored protocol docs + consistency test vectors (Apache-2.0)
 car-app/      this gadget: component xiao_car (motors/sensors/safety/sequence/
-              manifest), device guide.md, docs/
-tools-xiao/   build.sh, host_tests.sh, secret_scan.sh (self-check)
+              manifest), device guide.md, docs/                (MIT)
+tools-xiao/   build.sh, host_tests.sh, secret_scan.sh          (MIT)
+LICENSES/     Apache-2.0.txt (vendored SDK), MIT.txt (this project)
 ```
 
 ## License
 
-Apache-2.0 for this project's code — see [`LICENSE`](LICENSE) and
-[`NOTICE`](NOTICE). The vendored SDK and its third-party components keep their
-respective licenses, all listed in `NOTICE`. `esp32/dev_signing_key.pem` is an
-upstream, dev-only signing key; never use it for production.
+Split licensing — see [`NOTICE`](NOTICE) for the full breakdown:
+
+- **MIT** for this project's own code (`car-app/`, `tools-xiao/`, docs) — full text
+  in [`LICENSE`](LICENSE), copy in [`LICENSES/MIT.txt`](LICENSES/MIT.txt).
+- **Apache License 2.0** for the vendored SDK (`esp32/`, `xplat/`, `protocols/`,
+  from [meta/muse-gadget-sdk](https://github.com/meta/muse-gadget-sdk) at commit
+  `4337328`), kept verbatim with its original file headers; these directories are
+  **not** MIT. Full text in [`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt).
+- **Third-party components** inside the vendored SDK (tinyh264 Apache-2.0,
+  libvpx_vp8 BSD-3-Clause, minimp3 CC0-1.0, fonts OFL-1.1, LVGL test vectors MIT,
+  …) keep their own licenses; the authoritative list is `esp32/README.md`
+  ("License") plus `esp32/licenses/`.
+
+`esp32/dev_signing_key.pem` is an upstream, dev-only signing key; never use it for
+production.

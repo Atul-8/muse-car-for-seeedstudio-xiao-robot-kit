@@ -1,6 +1,7 @@
 <!--
 Copyright (c) 2026 Seeed Studio and the XIAO Robot Kit contributors.
-Licensed under the Apache License, Version 2.0.
+Licensed under the MIT License; see LICENSE and NOTICE (the vendored SDK
+under esp32/, xplat/ and protocols/ stays Apache-2.0).
 -->
 # xiao-robot-car-muse - device guide
 

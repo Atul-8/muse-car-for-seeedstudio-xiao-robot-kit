@@ -1,34 +1,58 @@
-XIAO Muse Car Firmware
-Copyright (c) 2026 Seeed Studio and the XIAO Robot Kit contributors
+muse-car-for-seeedstudio-xiao-robot-kit
+Copyright (c) 2026 muse-car-for-seeedstudio-xiao-robot-kit contributors
 
-Licensed under the Apache License, Version 2.0 (see ./LICENSE).
+This repository is under a split license. Which license applies depends on the
+directory a file lives in:
 
-This product bundles code from the Muse Gadgets SDK
-(https://github.com/meta/muse-gadget-sdk), vendored at upstream commit
-4337328, Copyright (c) Meta Platforms, Inc. and affiliates, also licensed
-under the Apache License, Version 2.0:
+1. This project's own code — MIT
+   ------------------------------------------------------------------------------
+   car-app/    the car gadget: atomic commands, manifest, motors, encoders,
+               IMU, safety (clamps + 5 s wheel watchdog), sequence executor,
+               device guide, docs
+   tools-xiao/ build.sh, host_tests.sh, secret_scan.sh
+   docs, README.md, README.zh-CN.md, this NOTICE, LICENSE, LICENSES/MIT.txt
 
-  esp32/      ESP32 device SDK (gadget runtime, console, board drivers)
-  xplat/      shared C code used by the ESP32 build
-  protocols/  protocol documentation and consistency test vectors
+   Licensed under the MIT License (SPDX: MIT). Full text: ./LICENSE
+   (identical copy: ./LICENSES/MIT.txt). All files in these paths carry an
+   MIT header.
 
-Third-party components inside the vendored SDK keep their own licenses.
-The authoritative table is esp32/README.md ("License") and esp32/licenses/;
-summary:
+2. Vendored Muse Gadgets SDK — Apache License 2.0 (not MIT)
+   ------------------------------------------------------------------------------
+   esp32/      ESP32 device SDK (gadget runtime, console, board drivers)
+   xplat/      shared C code used by the ESP32 build
+   protocols/  protocol documentation and consistency test vectors
 
-  xplat/tinyh264            tinyh264 H.264 decoder, from the Android Open
-                            Source Project (via udevbe/tinyh264)       Apache-2.0
-  xplat/libvpx_vp8          libvpx v1.16.0 VP8 decoder (trimmed),
-                            WebM Project authors                       BSD-3-Clause
-                            (+ separate BSD-style patent grant, PATENTS)
-  esp32/components/minimp3  minimp3 MP3 decoder                        CC0-1.0
-  esp32/licenses/libopus.txt    libopus 1.6.1, Xiph.Org Foundation     BSD-3-Clause
-  esp32/licenses/libwebp.txt    libwebp v1.6.0, WebM Project authors   BSD-3-Clause
-  esp32/licenses/LICENSE-noto-sans-sc.txt  Noto Sans SC font           SIL OFL 1.1
-  esp32/licenses/montserrat-ofl.txt        Montserrat font             SIL OFL 1.1
-  esp32/tests/vectors/lvgl/    LVGL 9.6.0 reference test vectors       MIT
-  esp32/tests/vectors/esp_lvgl_adapter/  espressif/esp_lvgl_adapter
-                               0.6.4 test inputs                        Apache-2.0
+   Taken verbatim from https://github.com/meta/muse-gadget-sdk at upstream
+   commit 4337328, Copyright (c) Meta Platforms, Inc. and affiliates.
+   These directories are NOT covered by the MIT license above; they stay
+   under the Apache License, Version 2.0 (SPDX: Apache-2.0), with their
+   original file headers untouched. Full text of the license:
+   ./LICENSES/Apache-2.0.txt
+   (the vendored SDK's own docs point at "../LICENSE", which in upstream layout
+   was the SDK root; that text is ./LICENSES/Apache-2.0.txt here).
+
+3. Third-party components inside the vendored SDK
+   ------------------------------------------------------------------------------
+   They keep their own upstream licenses. The authoritative table is
+   esp32/README.md ("License") plus esp32/licenses/ and the per-component
+   LICENSE files. Summary:
+
+     xplat/tinyh264            tinyh264 H.264 decoder, from the Android Open
+                               Source Project (via udevbe/tinyh264)       Apache-2.0
+     xplat/libvpx_vp8          libvpx v1.16.0 VP8 decoder (trimmed),
+                               WebM Project authors                       BSD-3-Clause
+                               (+ separate BSD-style patent grant, PATENTS)
+     esp32/components/minimp3  minimp3 MP3 decoder                        CC0-1.0
+     esp32/licenses/libopus.txt    libopus 1.6.1, Xiph.Org Foundation     BSD-3-Clause
+     esp32/licenses/libwebp.txt    libwebp v1.6.0, WebM Project authors   BSD-3-Clause
+     esp32/licenses/LICENSE-noto-sans-sc.txt  Noto Sans SC font           SIL OFL 1.1
+     esp32/licenses/montserrat-ofl.txt        Montserrat font             SIL OFL 1.1
+     esp32/tests/vectors/lvgl/    LVGL 9.6.0 reference test vectors       MIT
+     esp32/tests/vectors/esp_lvgl_adapter/  espressif/esp_lvgl_adapter
+                                  0.6.4 test inputs                        Apache-2.0
 
 esp32/dev_signing_key.pem ships with the vendored SDK and is a development-only
 signing key published upstream; it must never be used to sign production firmware.
+
+In short: MIT for what this project wrote, Apache-2.0 for the vendored SDK, and
+each third-party component under its own upstream license.
