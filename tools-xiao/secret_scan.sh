@@ -35,15 +35,13 @@ check() {
 check 'mgst_* SDK token'            'mgst_[A-Za-z0-9]{10,}'             'mgst_FAKE|mgst_([A-Za-z0-9])\1{9,}'
 # Generic platform credentials; allowlisted: upstream protocol test vectors.
 check 'ghp_/sk-/eyJ/AKIA tokens'    'ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|eyJ[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}' '^\./protocols/test-vectors/'
-# Lab hotspot SSID that appeared in field logs. Its literal is deliberately NOT
-# stored here (or anywhere else in the repo): pass it in at scan time, e.g.
-#   SCAN_TEST_SSID='<YOUR_TEST_SSID>' tools-xiao/secret_scan.sh
-# Left unset, the check reports itself as skipped and adds no hits.
-if [ -n "${SCAN_TEST_SSID:-}" ]; then
-    check 'lab hotspot SSID (SCAN_TEST_SSID)' "$SCAN_TEST_SSID"
-else
-    printf '%-46s %s\n' 'lab hotspot SSID (SCAN_TEST_SSID)' 'skipped (SCAN_TEST_SSID unset)'
-fi
+# Test hotspot SSID used as the documented example name. User decision (T-049):
+# this literal may be kept in the repo, so it is the default pattern here; the
+# READMEs are allowlisted because they document it as the example SSID. Anywhere
+# else it is a hit. Override with:
+#   SCAN_TEST_SSID='<OTHER_TEST_SSID>' tools-xiao/secret_scan.sh
+SCAN_TEST_SSID="${SCAN_TEST_SSID:-JAMTEST}"
+check 'test hotspot SSID (SCAN_TEST_SSID)' "$SCAN_TEST_SSID" '^\./README(\.zh-CN)?\.md:'
 # Weak Wi-Fi password literal (word-bounded; "0123456789" alphabets never match).
 check 'password literal 12345678'   '\b12345678\b'                      '^\./(esp32|xplat|protocols)/'
 # Internal gateway IPs from the lab machine.

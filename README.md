@@ -4,17 +4,80 @@ English | [简体中文](README.zh-CN.md)
 
 **A robot body fully handed over to Muse: Muse programs and controls it itself.**
 
-Built on the Seeed Studio XIAO ESP32-S3 robot kit, this firmware registers the
-wheels, the arms and the sensors as atomic capabilities (`car.manifest`); Muse
-writes its own control logic on top of them through atomic commands, multi-channel
-sequences and sensor readings. The firmware keeps only the physical boundaries and
-a disconnect fail-safe, and does no trajectory solving — the body offers
-capabilities; the brain decides everything else.
+Built on the Seeed Studio XIAO ESP32-S3 robot kit, the car is a
+[Muse Gadgets](https://github.com/meta/muse-gadget-sdk) gadget: Muse drives it
+directly over the Muse Gadgets protocol. It builds on the official ESP32 Device
+SDK, vendored under `esp32/`, `xplat/` and `protocols/` (Apache-2.0, upstream
+commit `4337328` — see `NOTICE`).
 
-The car is a [Muse Gadgets](https://github.com/meta/muse-gadget-sdk) gadget, so
-Muse can drive it directly over the Muse Gadgets protocol. Built on the official
-ESP32 Device SDK, vendored under `esp32/`, `xplat/` and `protocols/` (Apache-2.0,
-upstream commit `4337328` — see `NOTICE`).
+## ✨ Two highlights
+
+### Feature 1 — A body fully controlled by Muse
+
+The wheels, the arms and the sensors are registered as atomic capabilities
+(`car.manifest()`). Muse reads the manifest, writes its own control logic on top
+of it and decides what the car does:
+
+- **Atomic commands** — `car.wheel_left/right(speed_pct)`, `car.hand_left/right(angle_deg)`,
+  `car.stop()`, `car.sensors()`, `car.manifest()`. Each one is a single physical
+  capability with a unit and a range; nothing above it is baked in.
+- **Multi-channel sequence** — `car.sequence(steps)` runs a whole action script
+  locally in **one round trip**, so timing is immune to network jitter. Each
+  element is a snapshot applied on the same tick; omitted channels keep their
+  current value (that is how an arm move overlaps a turn):
+
+```json
+[
+  {"ms": 400, "wheel": [60, 60], "hand_left": 90},
+  {"ms": 400, "hand_left": 150},
+  {"ms": 400, "hand_left": 90, "wheel": [0, 0]}
+]
+```
+
+  `ms` is the 0..10000 ms hold after applying. Optional trailing `{"repeat": N}`
+  (1..10). Limits: ≤ 32 base steps, ≤ 256 after repeat expansion, ≤ 30 s total;
+  a bad step rejects the whole command.
+- **Sensor readings** — `car.sensors()` returns IMU accel + gyro (bias removed),
+  encoder counts/s and cumulative counts, and uptime, so the control loop can
+  close on measurements instead of guesses.
+
+The firmware keeps only the physical boundaries and a disconnect fail-safe, and
+does no trajectory solving — **the body offers capabilities; the brain decides
+everything else.** Sequence timing runs on a hardware time base (GPTimer tick with
+an IRAM-safe alarm ISR feeding a worker task), not on software delays.
+
+### Feature 2 — 🪜 Debugging where Muse needs a proxy
+
+**The problem.** The gadget has to reach `api.muse.ai` / `hatch-api.meta.ai`
+directly. On some networks that path simply does not work. A device has no notion
+of a Windows "system proxy", and TUN mode is unreliable on plenty of machines
+(fake-ip answers make `ping` and TCP look alive when nothing is reachable).
+
+**What this project does — the highlight: no TUN, the device routes straight to
+the HTTP proxy port you choose.** At boot the firmware pre-registers the Wi-Fi
+network *together with* its proxy (`wifi_known_remember` + `wifi_known_set_proxy`),
+so the moment the device joins that Wi-Fi, every connection it makes to Muse goes
+out through that port.
+
+```
+phone/car ──Wi-Fi──▶ PC (mobile hotspot) ──▶ 127.0.0.1:7890 proxy ──▶ muse.ai
+```
+
+Steps (full field-tested write-up: [`car-app/docs/CN-PROXY-SETUP.md`](car-app/docs/CN-PROXY-SETUP.md)):
+
+1. Proxy client (Clash/mihomo etc.): **TUN off, system proxy on, allow LAN
+   connections on**; note the mixed port (default 7890).
+2. Turn on the PC's 2.4 GHz mobile hotspot (example SSID `JAMTEST`); the gateway
+   is usually `192.168.137.1` (Windows default).
+3. Copy `car-app/components/xiao_car/include/xiao_car_netcfg.example.h` to
+   `xiao_car_netcfg.h` and fill in SSID / password / proxy host / port (that file
+   is gitignored).
+4. Build and flash; the boot log should show `car.netcfg: preregistered ... ok=1`.
+5. Pair in the Muse App as usual — the device joins the Muse cloud through the
+   proxy.
+
+Verified on hardware: with this path provisioning succeeds and the car is
+controllable end to end (`wifi=up → ws=up`).
 
 ## Hardware
 
@@ -35,32 +98,17 @@ Board: XIAO ESP32-S3, 8/16 MB flash, 8 MB octal PSRAM.
 
 ## Commands (8 atomic)
 
-`car.manifest()` is the authoritative hardware list (unit, param range, driver,
-safety notes for every registered neuron). At the protocol level:
+`car.manifest()` is the authoritative hardware list — unit, param range, driver and
+safety notes for every registered neuron.
 
-- `car.wheel_left(speed_pct)` / `car.wheel_right(speed_pct)` — integer −100..100,
-  + forward / − reverse / 0 stop; wheels hold speed until the next command or the watchdog.
-- `car.hand_left(angle_deg)` / `car.hand_right(angle_deg)` — integer 0..180, 90 = centred.
-- `car.stop()` — both wheels to zero immediately; aborts a running sequence.
-- `car.sensors()` — snapshot JSON: `imu {ax,ay,az; gx,gy,gz}` (bias removed),
-  `encoder {left_cps, right_cps, left_count, right_count}`, `uptime_s`; IMU failure ⇒ `"imu": null`.
-- `car.manifest()` — full hardware manifest JSON.
-- `car.sequence(steps)` — run a whole action script locally in **one round trip**,
-  timing immune to network jitter. Each element is a multi-channel snapshot applied
-  on the same tick; omitted channels keep their current value (that is how actions
-  overlap):
-
-```json
-[
-  {"ms": 400, "wheel": [60, 60], "hand_left": 90},
-  {"ms": 400, "hand_left": 150},
-  {"ms": 400, "hand_left": 90, "wheel": [0, 0]}
-]
-```
-
-Wheel values clamp to −100..100, hand angles to 0..180; `ms` is a 0..10000 ms hold
-after applying. Optional trailing `{"repeat": N}` (1..10). Limits: ≤ 32 base steps,
-≤ 256 after repeat expansion, ≤ 30 s total; a bad step rejects the whole command.
+| Command | Range | Note |
+| --- | --- | --- |
+| `car.wheel_left` / `car.wheel_right` | −100..100 | + forward, − reverse, 0 stop |
+| `car.hand_left` / `car.hand_right` | 0..180 | 90 = centred |
+| `car.stop` | — | both wheels to zero, aborts a running sequence |
+| `car.sensors` | — | IMU + encoder + uptime snapshot JSON; IMU failure ⇒ `"imu": null` |
+| `car.manifest` | — | full hardware manifest JSON |
+| `car.sequence` | see Feature 1 | one-round-trip action script |
 
 ## Safety (firmware-enforced, cannot be disabled from the brain)
 
@@ -85,10 +133,9 @@ Both scripts derive every path from their own location inside the repository, so
 the tree builds from any checkout location — nothing outside the repo is required.
 
 Wi-Fi credentials and the HTTP proxy are **not** in the repo. The firmware compiles
-without them: `car-app/components/xiao_car/include/xiao_car_netcfg.example.h` is
-used as a fallback and registers no network at boot. To pre-register a network,
-copy that file to `xiao_car_netcfg.h` next to it (gitignored, never commit it) and
-fill in SSID/password/proxy.
+without them: `xiao_car_netcfg.example.h` is used as a fallback and registers no
+network at boot. To pre-register a network + proxy (see Feature 2), copy that file
+to `xiao_car_netcfg.h` next to it — gitignored, never commit it.
 
 Pairing needs an SDK token kept **out of the repo**: point `MUSE_SDK_TOKEN_FRAGMENT`
 at a one-line sdkconfig fragment, e.g.
@@ -117,9 +164,8 @@ idf.py -p <PORT> flash            # from car-app/ after an ESP-IDF export.sh
 3. **Short-press BOOT only after the prompt appears** on screen (a long 5 s press resets).
 4. Pick your Wi-Fi, submit; wait for `wifi=up ws=up` on the serial console.
 
-On mainland-China or otherwise restricted networks the gadget needs an HTTP proxy
-saved per Wi-Fi network; the full, field-tested procedure is in
-[`car-app/docs/CN-PROXY-SETUP.md`](car-app/docs/CN-PROXY-SETUP.md).
+On networks where Muse is only reachable through a proxy, configure the boot-time
+pre-registration first — see **Feature 2** above.
 
 ## Layout
 
