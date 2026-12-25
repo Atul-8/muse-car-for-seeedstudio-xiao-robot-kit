@@ -1,0 +1,19 @@
+# ESP-IDF build output
+build*/
+sdkconfig
+sdkconfig.old
+managed_components/
+flash_args
+*.bin
+*.elf
+muse_build.log
+
+# Local machine network credentials + proxy (T-037 boot pre-registration).
+# Committed template: car-app/components/xiao_car/include/xiao_car_netcfg.example.h
+**/xiao_car_netcfg.h
+
+# Secrets / editor detritus
+*.pem
+# Upstream-tracked dev-only signing key from the vendored SDK: keep it.
+!esp32/dev_signing_key.pem
+.pi/

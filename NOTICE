@@ -1,0 +1,34 @@
+XIAO Muse Car Firmware
+Copyright (c) 2026 Seeed Studio and the XIAO Robot Kit contributors
+
+Licensed under the Apache License, Version 2.0 (see ./LICENSE).
+
+This product bundles code from the Muse Gadgets SDK
+(https://github.com/meta/muse-gadget-sdk), vendored at upstream commit
+4337328, Copyright (c) Meta Platforms, Inc. and affiliates, also licensed
+under the Apache License, Version 2.0:
+
+  esp32/      ESP32 device SDK (gadget runtime, console, board drivers)
+  xplat/      shared C code used by the ESP32 build
+  protocols/  protocol documentation and consistency test vectors
+
+Third-party components inside the vendored SDK keep their own licenses.
+The authoritative table is esp32/README.md ("License") and esp32/licenses/;
+summary:
+
+  xplat/tinyh264            tinyh264 H.264 decoder, from the Android Open
+                            Source Project (via udevbe/tinyh264)       Apache-2.0
+  xplat/libvpx_vp8          libvpx v1.16.0 VP8 decoder (trimmed),
+                            WebM Project authors                       BSD-3-Clause
+                            (+ separate BSD-style patent grant, PATENTS)
+  esp32/components/minimp3  minimp3 MP3 decoder                        CC0-1.0
+  esp32/licenses/libopus.txt    libopus 1.6.1, Xiph.Org Foundation     BSD-3-Clause
+  esp32/licenses/libwebp.txt    libwebp v1.6.0, WebM Project authors   BSD-3-Clause
+  esp32/licenses/LICENSE-noto-sans-sc.txt  Noto Sans SC font           SIL OFL 1.1
+  esp32/licenses/montserrat-ofl.txt        Montserrat font             SIL OFL 1.1
+  esp32/tests/vectors/lvgl/    LVGL 9.6.0 reference test vectors       MIT
+  esp32/tests/vectors/esp_lvgl_adapter/  espressif/esp_lvgl_adapter
+                               0.6.4 test inputs                        Apache-2.0
+
+esp32/dev_signing_key.pem ships with the vendored SDK and is a development-only
+signing key published upstream; it must never be used to sign production firmware.
