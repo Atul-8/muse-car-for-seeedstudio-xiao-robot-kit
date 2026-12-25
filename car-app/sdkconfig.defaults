@@ -1,4 +1,4 @@
-# Copyright (c) 2026 Seeed Studio and the XIAO Robot Kit contributors.
+# Copyright (c) 2026 atul.
 #
 # Licensed under the MIT License (SPDX: MIT); see LICENSE for the full text.
 # License split: MIT covers this project's own code (car-app/, tools-xiao/,
